@@ -11,7 +11,7 @@ the need to separate constraints from types.
 
 This raises a question of convenience: what if we need to use the same constraints for a large number of fields? For
 example, we may have many name fields in different entities and all the names need the same constraints. For this,
-tree-ware supports aliases. An alias names a particular combination of a type and constraints and fields can use aliases
+tree-ware supports aliases. An alias names a particular combination of a type and constraints. Fields can use aliases
 as their type.
 
 The example above of constrained-strings is a case where there are too many combinations. But there are other cases
@@ -29,23 +29,45 @@ Since [aliases are not yet supported](https://github.com/tree-ware/tree-ware-kot
 are more verbose than pre-defined types, tree-ware chooses option 1, but with constraints for more esoteric types like
 `sint32` in proto buffers.
 
-# Primitive Types
+# Multiplicity
 
-## Boolean
+The `multiplicity` of a field determines how many values the field can contain and how they are contained.
+
+* `required`: a required single value (always 1 value). This is the default value if multiplicity is not specified.
+* `optional`: an optional single value (0 or 1 value)
+* `list`: 0 or more values contained in a list
+  * Lists are not supported for compositions (entities)
+* `set`: 0 or more values contained in a set
+  * Sets are currently supported only for compositions (entities) and are
+[not yet supported for other types](https://github.com/tree-ware/tree-ware-kotlin-core/issues/47)
+
+# Key Fields
+
+Fields can be marked as key fields in the meta-model. Key fields help identify entities in a set and differentiate one
+entity in the set from another. The following property in JSON definition of a field in the meta-model determines
+whether the field is a key field or not. It defaults to `false` if omitted.
+
+```json
+{
+  "is_key": true
+}
+```
+
+# Boolean
 
 Boolean values. No constraints.
 
-### Language Mappings
+## Language Mappings
 
 | tree-ware | JSON              | Kotlin    |
 |-----------|-------------------|-----------|
 | `boolean` | `true` or `false` | `Boolean` |
 
-## Unsigned Integers
+# Unsigned Integers
 
 Fixed size unsigned values. No constraints.
 
-### Language Mappings
+## Language Mappings
 
 | tree-ware | JSON     | Kotlin   |
 |-----------|----------|----------|
@@ -54,17 +76,17 @@ Fixed size unsigned values. No constraints.
 | `uint32`  | `number` | `UInt`   |
 | `uint64`  | `string` | `ULong`  |
 
-## Signed Integers
+# Signed Integers
 
 Fixed size signed values.
 
-### Constraints
+## Constraints
 
 | Constraint | Values                        | Default | Description                                                 |
 |------------|-------------------------------|---------|-------------------------------------------------------------|
 | `negative` | `true` or `false`             | `false` | Whether the values are mostly negative                      |
 
-### Language Mappings
+## Language Mappings
 
 | tree-ware | JSON     | Kotlin  |
 |-----------|----------|---------|
@@ -73,70 +95,70 @@ Fixed size signed values.
 | `int32`   | `number` | `Int`   |
 | `int64`   | `string` | `Long`  |
 
-## Decimal Numbers
+# Decimal Numbers
 
 Fixed size decimal values. No constraints.
 
-### Language Mappings
+## Language Mappings
 
 | tree-ware | JSON     | Kotlin   |
 |-----------|----------|----------|
 | `float`   | `number` | `Float`  |
 | `double`  | `number` | `Double` |
 
-## Big Numbers
+# Big Numbers
 
 Arbitrary precision numbers. No constraints.
 
-### Language Mappings
+## Language Mappings
 
 | tree-ware     | JSON     | Kotlin       |
 |---------------|----------|--------------|
 | `big_integer` | `string` | `BigInteger` |
 | `big_decimal` | `string` | `BigDecimal` |
 
-## Timestamp
+# Timestamp
 
 The number of milliseconds since the Unix Epoch (1970-01-01 UTC). No constraints.
 
-### Language Mappings
+## Language Mappings
 
 | tree-ware   | JSON     | Kotlin  |
 |-------------|----------|---------|
 | `timestamp` | `string` | `ULong` |
 
-## String
+# String
 
 String values.
 
-### Constraints
+## Constraints
 
 | Constraint | Values           | Default       | Description                               |
 |------------|------------------|---------------|-------------------------------------------|
 | `length`   | unsigned integer | No constraint | Maximum string length                     |
 | `regex`    | string           | No constraint | Regular expression that values must match |
 
-### Language Mappings
+## Language Mappings
 
 | tree-ware | JSON     | Kotlin   |
 |-----------|----------|----------|
 | `string`  | `string` | `String` |
 
-## UUID
+# UUID
 
 UUID values. No constraints.
 
-### Language Mappings
+## Language Mappings
 
 | tree-ware | JSON     | Kotlin   |
 |-----------|----------|----------|
 | `uuid`    | `string` | `String` |
 
-## Blob
+# Blob
 
 Binary data. No constraints.
 
-### Language Mappings
+## Language Mappings
 
 | tree-ware | JSON                     | Kotlin      |
 |-----------|--------------------------|-------------|
@@ -146,10 +168,6 @@ Binary data. No constraints.
 
 Two types of passwords are supported: 1-way hashes that cannot be decrypted and 2-way encrypted passwords that can be
 decrypted.
-
-## Hasher and Cipher
-
-TODO
 
 ## JSON Representation
 
@@ -182,7 +200,7 @@ Encrypted 2-way password:
 
 ```json
 {
-  "encrypted": "<encrypted-value>"
+  "encrypted": "<encrypted-value>",
   "cipher_version": 1
 }
 ```
@@ -204,12 +222,63 @@ Encrypted 2-way password:
 
 # Enumerations
 
-TODO
+Enumerations can be defined in the meta-model and fields can use them as their type.
 
-# Associations
+The following is an example meta-model definition for an enumeration field:
 
-TODO
+```json
+{
+  "name": "relationship",
+  "type": "enumeration",
+  "enumeration": {
+    "name": "address_book_relationship",
+    "package": "address_book.main"
+  }
+}
+```
 
 # Compositions
 
-TODO
+Compositions are nested entities. They are the reason why the model is a tree. Entities are defined in the meta-model
+and fields can use them as their type.
+
+The following is an example meta-model definition for a composition field:
+
+```json
+{
+  "name": "settings",
+  "type": "composition",
+  "composition": {
+    "name": "address_book_settings",
+    "package": "address_book.main"
+  }
+}
+```
+
+# Associations
+
+Associations are like pointers to other nodes in the tree. Unlike pointers in programming languages, associations can be
+serialized and sent to another machine, and the other machine will be able to use it. They work because they are paths
+in the tree and not memory locations.
+
+Association fields need to define the path to their target from the root of the tree. Since the path is defined in the
+meta-model, runtime values are restricted to that path, with the only variation being the key values along the path.
+
+The following is an example meta-model definition for an association field:
+
+```json
+{
+  "name": "person",
+  "type": "association",
+  "association": [
+    {
+      "value": "address_book"
+    },
+    {
+      "value": "person"
+    }
+  ]
+}
+```
+
+The `"association"` array in the above example defines the path by listing the fields in the path from the root.

@@ -53,123 +53,78 @@ whether the field is a key field or not. It defaults to `false` if omitted.
 }
 ```
 
-# Boolean
+# Built-In Types
 
-Boolean values. No constraints.
+Built-in types are simple types like booleans and numbers as well as compound types like strings and blobs.
+These types are built-in and not defined by users in the meta-model. On the other hand, types like aliases,
+enumerations, compositions, and associations are defined by users in the meta-model.
+
+The following is an example meta-model definition for a field with a built-in type (UUID):
+
+```json
+{
+  "name": "id",
+  "type": "uuid"
+}
+```
 
 ## Language Mappings
 
-| tree-ware | JSON              | Kotlin    |
-|-----------|-------------------|-----------|
-| `boolean` | `true` or `false` | `Boolean` |
-
-# Unsigned Integers
-
-Fixed size unsigned values. No constraints.
-
-## Language Mappings
-
-| tree-ware | JSON     | Kotlin   |
-|-----------|----------|----------|
-| `uint8`   | `number` | `UByte`  |
-| `uint16`  | `number` | `UShort` |
-| `uint32`  | `number` | `UInt`   |
-| `uint64`  | `string` | `ULong`  |
-
-# Signed Integers
-
-Fixed size signed values.
+| tree-ware      | JSON                       | Kotlin              | Description                  | Constraints      |
+|----------------|----------------------------|---------------------|------------------------------|------------------|
+| `boolean`      | `true` or `false`          | `Boolean`           | Boolean values               |                  |
+| `uint8`        | `number`                   | `UByte`             | Unsigned 8-bit integers      |                  |
+| `uint16`       | `number`                   | `UShort`            | Unsigned 16-bit integers     |                  |
+| `uint32`       | `number`                   | `UInt`              | Unsigned 32-bit integers     |                  |
+| `uint64`       | `string`                   | `ULong`             | Unsigned 64-bit integers     |                  |
+| `int8`         | `number`                   | `Byte`              | Signed 8-bit integers        | #signed-integers |
+| `int16`        | `number`                   | `Short`             | Signed 16-bit integers       | #signed-integers |
+| `int32`        | `number`                   | `Int`               | Signed 32-bit integers       | #signed-integers |
+| `int64`        | `string`                   | `Long`              | Signed 64-bit integers       | #signed-integers |
+| `float`        | `number`                   | `Float`             | 32-bit decimals              |                  |
+| `double`       | `number`                   | `Double`            | 64-bit decimals              |                  |
+| `big_integer`  | `string`                   | `BigInteger`        | Arbitrary precision integers |                  |
+| `big_decimal`  | `string`                   | `BigDecimal`        | Arbitrary precision decimals |                  |
+| `timestamp`    | `string`                   | `ULong`             | Milliseconds since the Epoch |                  |
+| `string`       | `string`                   | `String`            | String values                | #strings         |
+| `uuid`         | `string`                   | `String`            | UUID values                  |                  |
+| `blob`         | base-64 encoded `string`   | `ByteArray`         | Binary data                  |                  |
+| `password1way` | [`json`](#1-way-passwords) | `Password1wayModel` | Hashed passwords             | #passwords       |
+| `password2way` | [`json`](#2-way-passwords) | `Password2wayModel` | Encrypted passwords          | #passwords       |
 
 ## Constraints
+
+Only certain types of primitive fields support constraints. They are covered in the subsections below.
+
+### Signed Integers
+
+Signed integer fields (`int8`, `int16`, `int32`, `int64`) support the following constraints:
 
 | Constraint | Values                        | Default | Description                                                 |
 |------------|-------------------------------|---------|-------------------------------------------------------------|
 | `negative` | `true` or `false`             | `false` | Whether the values are mostly negative                      |
 
-## Language Mappings
+### Strings
 
-| tree-ware | JSON     | Kotlin  |
-|-----------|----------|---------|
-| `int8`    | `number` | `Byte`  |
-| `int16`   | `number` | `Short` |
-| `int32`   | `number` | `Int`   |
-| `int64`   | `string` | `Long`  |
-
-# Decimal Numbers
-
-Fixed size decimal values. No constraints.
-
-## Language Mappings
-
-| tree-ware | JSON     | Kotlin   |
-|-----------|----------|----------|
-| `float`   | `number` | `Float`  |
-| `double`  | `number` | `Double` |
-
-# Big Numbers
-
-Arbitrary precision numbers. No constraints.
-
-## Language Mappings
-
-| tree-ware     | JSON     | Kotlin       |
-|---------------|----------|--------------|
-| `big_integer` | `string` | `BigInteger` |
-| `big_decimal` | `string` | `BigDecimal` |
-
-# Timestamp
-
-The number of milliseconds since the Unix Epoch (1970-01-01 UTC). No constraints.
-
-## Language Mappings
-
-| tree-ware   | JSON     | Kotlin  |
-|-------------|----------|---------|
-| `timestamp` | `string` | `ULong` |
-
-# String
-
-String values.
-
-## Constraints
+String fields support the following constraints:
 
 | Constraint | Values           | Default       | Description                               |
 |------------|------------------|---------------|-------------------------------------------|
 | `length`   | unsigned integer | No constraint | Maximum string length                     |
 | `regex`    | string           | No constraint | Regular expression that values must match |
 
-## Language Mappings
+### Passwords
 
-| tree-ware | JSON     | Kotlin   |
-|-----------|----------|----------|
-| `string`  | `string` | `String` |
+[Password constraints are not yet supported](https://github.com/tree-ware/tree-ware-kotlin-core/issues/86).
 
-# UUID
+## JSON Value Representation
 
-UUID values. No constraints.
+Some primitive values have custom JSON representations. They are covered in the subsections below.
 
-## Language Mappings
+NOTE: these are the JSON representations of the values, not the JSON representations of the field definitions in the
+meta-model.
 
-| tree-ware | JSON     | Kotlin   |
-|-----------|----------|----------|
-| `uuid`    | `string` | `String` |
-
-# Blob
-
-Binary data. No constraints.
-
-## Language Mappings
-
-| tree-ware | JSON                     | Kotlin      |
-|-----------|--------------------------|-------------|
-| `blob`    | base-64 encoded `string` | `ByteArray` |
-
-# Passwords
-
-Two types of passwords are supported: 1-way hashes that cannot be decrypted and 2-way encrypted passwords that can be
-decrypted.
-
-## JSON Representation
+### 1-Way Passwords
 
 Unhashed 1-way password:
 
@@ -188,6 +143,8 @@ Hashed 1-way password:
 }
 ```
 
+### 2-Way Passwords
+
 Unencrypted 2-way password:
 
 ```json
@@ -204,17 +161,6 @@ Encrypted 2-way password:
   "cipher_version": 1
 }
 ```
-
-## Constraints
-
-[Password constraints are not yet supported](https://github.com/tree-ware/tree-ware-kotlin-core/issues/86).
-
-## Language Mappings
-
-| tree-ware      | JSON   | Kotlin              |
-|----------------|--------|---------------------|
-| `password1way` | `json` | `Password1wayModel` |
-| `password2way` | `json` | `Password2wayModel` |
 
 # Aliases
 

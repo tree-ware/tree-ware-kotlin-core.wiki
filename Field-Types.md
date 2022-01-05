@@ -70,27 +70,27 @@ The following is an example meta-model definition for a field with a built-in ty
 
 ## Language Mappings
 
-| tree-ware      | JSON                       | Kotlin              | Description                  | Constraints      |
-|----------------|----------------------------|---------------------|------------------------------|------------------|
-| `boolean`      | `true` or `false`          | `Boolean`           | Boolean values               |                  |
-| `uint8`        | `number`                   | `UByte`             | Unsigned 8-bit integers      |                  |
-| `uint16`       | `number`                   | `UShort`            | Unsigned 16-bit integers     |                  |
-| `uint32`       | `number`                   | `UInt`              | Unsigned 32-bit integers     |                  |
-| `uint64`       | `string`                   | `ULong`             | Unsigned 64-bit integers     |                  |
-| `int8`         | `number`                   | `Byte`              | Signed 8-bit integers        | #signed-integers |
-| `int16`        | `number`                   | `Short`             | Signed 16-bit integers       | #signed-integers |
-| `int32`        | `number`                   | `Int`               | Signed 32-bit integers       | #signed-integers |
-| `int64`        | `string`                   | `Long`              | Signed 64-bit integers       | #signed-integers |
-| `float`        | `number`                   | `Float`             | 32-bit decimals              |                  |
-| `double`       | `number`                   | `Double`            | 64-bit decimals              |                  |
-| `big_integer`  | `string`                   | `BigInteger`        | Arbitrary precision integers |                  |
-| `big_decimal`  | `string`                   | `BigDecimal`        | Arbitrary precision decimals |                  |
-| `timestamp`    | `string`                   | `ULong`             | Milliseconds since the Epoch |                  |
-| `string`       | `string`                   | `String`            | String values                | #strings         |
-| `uuid`         | `string`                   | `String`            | UUID values                  |                  |
-| `blob`         | base-64 encoded `string`   | `ByteArray`         | Binary data                  |                  |
-| `password1way` | [`json`](#1-way-passwords) | `Password1wayModel` | Hashed passwords             | #passwords       |
-| `password2way` | [`json`](#2-way-passwords) | `Password2wayModel` | Encrypted passwords          | #passwords       |
+| tree-ware      | JSON                       | Kotlin              | Description                  | Constraints                    |
+|----------------|----------------------------|---------------------|------------------------------|--------------------------------|
+| `boolean`      | `true` or `false`          | `Boolean`           | Boolean values               |                                |
+| `uint8`        | `number`                   | `UByte`             | Unsigned 8-bit integers      |                                |
+| `uint16`       | `number`                   | `UShort`            | Unsigned 16-bit integers     |                                |
+| `uint32`       | `number`                   | `UInt`              | Unsigned 32-bit integers     |                                |
+| `uint64`       | `string`                   | `ULong`             | Unsigned 64-bit integers     |                                |
+| `int8`         | `number`                   | `Byte`              | Signed 8-bit integers        | [&#128279;](#signed-integers)  |
+| `int16`        | `number`                   | `Short`             | Signed 16-bit integers       | [&#128279;](#signed-integers)  |
+| `int32`        | `number`                   | `Int`               | Signed 32-bit integers       | [&#128279;](#signed-integers)  |
+| `int64`        | `string`                   | `Long`              | Signed 64-bit integers       | [&#128279;](#signed-integers)  |
+| `float`        | `number`                   | `Float`             | 32-bit decimals              |                                |
+| `double`       | `number`                   | `Double`            | 64-bit decimals              |                                |
+| `big_integer`  | `string`                   | `BigInteger`        | Arbitrary precision integers |                                |
+| `big_decimal`  | `string`                   | `BigDecimal`        | Arbitrary precision decimals |                                |
+| `timestamp`    | `string`                   | `ULong`             | Milliseconds since the Epoch |                                |
+| `string`       | `string`                   | `String`            | String values                | [&#128279;](#strings)          |
+| `uuid`         | `string`                   | `String`            | UUID values                  |                                |
+| `blob`         | base-64 encoded `string`   | `ByteArray`         | Binary data                  |                                |
+| `password1way` | [`json`](#1-way-passwords) | `Password1wayModel` | Hashed passwords             | [&#128279;](#passwords)        |
+| `password2way` | [`json`](#2-way-passwords) | `Password2wayModel` | Encrypted passwords          | [&#128279;](#passwords)        |
 
 ## Constraints
 
